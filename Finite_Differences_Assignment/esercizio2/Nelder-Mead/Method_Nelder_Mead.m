@@ -77,14 +77,15 @@ function [x_min, f_min, iter, rate, valid_distance] = Method_Nelder_Mead(n, x0, 
     % Rate of convergence
     num_saved = min(iter, buffer_size);
 
-    if num_saved >= 3
-        indices = mod((buffer_index-2:-1:buffer_index-num_saved)-1, buffer_size) + 1;
+    if num_saved >= 4
+        indices = mod((buffer_index - 1:-1:buffer_index - num_saved) - 1, buffer_size) + 1;
         x_seq_ordered = x_seq(:, fliplr(indices));
-        numerator = x_seq_ordered(:,end) - x_seq_ordered(:,end-1);
-        denominator = x_seq_ordered(:,end-1) - x_seq_ordered(:,end-2);
-        rate = abs(log(sum(numerator.^2)) / log(sum(denominator.^2)));
+        e_k_2 = x_seq_ordered(:,end) - x_seq_ordered(:,end-1);     
+        e_k = x_seq_ordered(:,end-1) - x_seq_ordered(:,end-2);
+        e_k_1 = x_seq_ordered(:,end-2) - x_seq_ordered(:,end-3);
+        rate = abs(log(norm(e_k_2) / norm(e_k)) / log(norm(e_k )/norm(e_k_1)) );
     else
-        rate = NaN; % Non abbastanza dati per il calcolo
+        rate = NaN;
     end
 end
 

@@ -1,11 +1,11 @@
 clear; clc;
-rng(min(343341, 345926)); 
+rng(min(343342, 345926)); 
 
 % === Parametri base ===
 dim = 2;
 kmax = 20;
 epsilon_m = 1e-10;
-flag_finite_diff = 0;
+flag_finite_diff = 1;
 x_opt_rosenbrock = ones(dim, 1);
 h_vals = 10.^(-2:-2:-12);
 num_h = length(h_vals);
@@ -74,7 +74,7 @@ end
 
 
 
-% % === Istogramma a barre affiancate ===
+% % === Istogramma a barre ===
 % figure; clf; hold on; grid on;
 % bar_data = [iters_x1; iters_x2]';  % righe: [x1, x2] per ogni h
 % bar(h_vals, bar_data, 'grouped');

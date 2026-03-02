@@ -2,8 +2,8 @@
 clc
 clear all
 close all
-rng(min(343341, 345926)); 
-dim = 10^5; % change it
+rng(min(343342, 345926)); 
+dim = 10^3; % change it
 disp("dimension:")
 kmax = 100;    
 disp(dim)
@@ -51,11 +51,6 @@ x3_opt_powell = zeros(dim,1);
 % [f_new, x_k, k, rate] = Modified_Newton_Method(h, f3_powell, grad_powell, hess_powell, ...
 %                                                       gradf_finite_diff_powell, hess_finite_diff_powell, x0_powell , ...
 %                                                       flag_finite_diff, kmax);
-% disp(rate)
-% disp(k)
-% disp(norm(x_k - x3_opt_powell))
-% %hold on
-% %plot(1:size(trajectory,1), trajectory(:,1), '-o', 'Color', [0.7 0 0], 'LineWidth', 3, 'DisplayName', 'x_1 trajectory')
 % 
 
 
@@ -84,8 +79,8 @@ h_vec = 10.^[-2, -4, -6, -8, -10, -12];
 % if we set flag_finite_diff = 2 --> it's equal to the finite difference
 % but with h variable
 flag_finite_diff = 0;
-%h_vec = 10.^[-2, -4, -6, -8, -10, -12];
-h_vec = [0]; % for exact gradient
+h_vec = 10.^[-2, -4, -6, -8, -10, -12];
+% h_vec = [0]; % for exact gradient
 num_random_points = 10;
 
 final_rates = zeros(1, length(h_vec));  % Array per i valori medi per ogni h
@@ -106,16 +101,13 @@ for j = 1:length(h_vec)
             h_vec(j), f3_powell, grad_powell, hess_powell, ...
             gradf_finite_diff_powell, hess_finite_diff_powell, ...
             random_point, flag_finite_diff, kmax);
-        
-        % Calcolo errore rispetto alla soluzione ottima
-        disp(current_rates(i))
-        disp(k)
-        disp(norm(x_k - x3_opt_powell))
     end
-    %final_rates(j) = mean(current_rates(~isnan(current_rates)));
 end
 
-Plot_Convergence_Modified_Newton_Method(final_rates);
+
+
+
+
 %%
 % ================================= 🌀Function Definition =================================
 % ======== ✔️ Gradient =========
@@ -182,8 +174,6 @@ function H = hess_powell_fun(x)
     H = spdiags([sub_diag3, sub_diag1, main_diag, sup_diag1, sup_diag3], ...
                 [-3, -1, 0, 1, 3], n, n);
 end
-
-
 
 
 

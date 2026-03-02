@@ -1,6 +1,6 @@
 %% funziona ma per valori di n piccoli, man mano che crescono servirebbero moltissime piu iterazioni per arrivare a quello che stiamo cercando
 % clc;
-rng(min(343341, 345926));         
+rng(min(343342, 345926));         
 n_vals = [10, 25, 50];      
 f_vals = [1, 2, 3];           
 n_vals = 10;
@@ -67,7 +67,6 @@ time = [];
 x_min_random = ones(1, n);
 for point = 1:num_iteration
     % Generate a random point in the interval [x0_rosenbrock - 1, x0_rosenbrock + 1] ^ dim
-   
     random_point = (rand(n, 1) * 2 - 1)' + x0;  % Random in the range [-1, 1] and shifted by x0
     disp(['Punto random: ', mat2str(round(random_point, 4))]);
     % Modify the function used for convergence --> f1, f2, f3

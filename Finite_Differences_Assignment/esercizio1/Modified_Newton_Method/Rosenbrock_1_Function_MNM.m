@@ -1,10 +1,9 @@
 % Chained Rosenbrok for dim = 10^3 %%
-% this is the main of Ex 2 -- Modified Newton Method
 clear all
 clc
-rng(min(343341, 345926));     
-dim = 10^4;
-kmax = 15000;
+rng(min(343342, 345926));     
+dim = 10^3;
+kmax = 1500;
 
 % ============================== 🌀Initialization ===============================
 % =============▶️ Rosenbrock function =============
@@ -84,10 +83,6 @@ x1_opt_rosenbrock = ones(1,dim); % the final real value to evaluate the error re
 %     [f_new_diff, x_k_diff, k, rate(i)] = Modified_Newton_Method(h_vec(i), f1_rosenbrock, grad_f1_rosenbrock, hess_f1_ros, ...
 %                                                                grad_f1_ros_finite_diff, hess_f1_ros_finite_diff,...
 %                                                                x0_rosenbrock, flag_finite_diff, kmax);
-%     disp(toc);
-%     disp(rate(i));
-%     disp(norm(x_k_diff(:) - ones(dim,1)));
-%     disp(k);
 % end
 
 %%
@@ -123,20 +118,8 @@ for j = 1:length(h_vec)
 
         % Compute error with respect to optimum
         error = norm(x_k_diff(:) - x1_opt_rosenbrock(:));
-
-        % Save rate and time
-        %current_rates(i) = rate;
-        %current_times(i) = elapsed_time;
-        disp(error)
-        disp(rate)
-        disp(toc)
-        disp(k)
     end
-
-    % Store mean values for this h
-    %final_rates(j) = mean(current_rates(~isnan(current_rates)));
-    %time_rates(j) = mean(current_times);
 end
 
 % Plot the final average convergence rates
-Plot_Convergence_Modified_Newton_Method(final_rates);
+%Plot_Convergence_Modified_Newton_Method(final_rates);

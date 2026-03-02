@@ -2,7 +2,7 @@
 clc
 clear all
 close all
-rng(min(343341, 345926)); 
+rng(min(343342, 345926)); 
 dim = 10^3;
 kmax = 2000; 
 disp("dimension:")
@@ -53,6 +53,9 @@ x2_opt_wood = ones(dim,1);
 % hold on
 % plot(300:size(trajectory,1), trajectory(300:end,1), '-o', 'Color', [0.7 0 0], 'LineWidth', 2, 'DisplayName', 'x_1 trajectory')
 
+
+
+
 % ============================== 🌀Finite Difference Method ===============================
 % it use the finite differences:
 % flag_finite_diff = 0;
@@ -66,9 +69,6 @@ x2_opt_wood = ones(dim,1);
 %     [f_new_diff, x_k_diff, k, rate(i)] = Modified_Newton_Method(h_vec(i), f2_wood, grad_wood, hess_wood, ...
 %                                                                 gradf_finite_diff_wood, hess_finite_diff_wood,...
 %                                                                 x0_wood, flag_finite_diff, kmax);
-%     disp(norm(x_k_diff(:) - x2_opt_wood(:)))
-%     disp(k)
-%     disp(rate(i))
 % end
 % 
 
@@ -96,13 +96,9 @@ for j = 1:length(h_vec)
         [f_new_diff, x_k_diff, k, current_rates(i)] = Modified_Newton_Method(h_vec(j), f2_wood, grad_wood, ...
                                                                              hess_wood, gradf_finite_diff_wood, hess_finite_diff_wood,...
                                                                              x0_wood , flag_finite_diff, kmax);
-        disp(norm(x_k_diff(:) - x2_opt_wood(:)))
-        disp(k)
-        disp(current_rates(i))
     end
-
-    %final_rates(j) = mean(current_rates(~isnan(current_rates)));
 end
+
 
 % ================================= 🌀Function Definition =================================
 % ======== ✔️ Gradient =========
@@ -167,31 +163,19 @@ end
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 % ======== ✔️ Gradient with Finite Differences =========  
 
 function g =  gradf_finite_diff_wood_fun(x, h)
     n = length(x);
     g = zeros(n, 1);  % dense più veloce per vettori gradiente
 
-    % === Estremi ===
+    % === Extreme Values ===
     g(1) = 400 * x(1)^3 - 400 * x(1) * x(2) + 2 * x(1) - 2 + 400 * h(1)^2 * x(1);
     g(2) = -200 * x(1)^2 + (1101/5) * x(2) + (99/5) * x(4) - 40;
-
     g(n-1) = 360 * x(n-1)^3 - 360 * x(n-1) * x(n) + 2 * x(n-1) - 2 + 180 * h(n-1) * x(n-1)^2;
     g(n)   = (99/5) * x(n-2) - 180 * x(n-1)^2 + (1001/5) * x(n) - 40;
 
-    % === Indici centrali ===
+    % === Index ===
     idx_odd = 3:2:n-3;     % odd indices (3,5,...)
     idx_even = 4:2:n-2;    % even indices (4,6,...)
 
