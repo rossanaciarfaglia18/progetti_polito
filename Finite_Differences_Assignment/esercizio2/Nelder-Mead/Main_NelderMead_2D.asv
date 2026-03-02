@@ -1,0 +1,54 @@
+clc;
+rng(min(343341, 345926));  % Imposta il seme per riproducibilità
+
+n = 2;
+f_vals = 1;
+
+% Due punti iniziali
+x_first = [1.2, 1.2];
+x_second = [-1.2, 1];
+
+% Colori per le due traiettorie
+colors = [0 0.4470 0.7410;   % blu
+          0.8500 0.3250 0.0980];  % arancione
+
+labels = {'Trajectory of [1.2, 1.2]', 'Trajectory of [-1.2, 1]'};
+
+% Crea la figura
+figure; hold on; grid on;
+xlabel('x_1'); ylabel('x_2');
+title('Trajectory of Nelder-Mead');
+set(gca, 'FontSize', 12);
+
+% Loop sui due punti iniziali
+for k = 1:2
+    x0 = (k == 1) * x_first + (k == 2) * x_second;
+
+    % Esegui l'algoritmo
+    fprintf('--- Initial Point %d ---\n', k);
+    tic
+    [x_min, f_min, last_iter, rate, trajectory] = Method_Nelder_Mead_2D(n, x0, @f1, ones(n,1));
+    disp(toc)
+    disp(norm(x_min - ones(dim,1)))
+    disp(rate)
+    disp(last_iter)
+    % Disegna la traiettoria
+    plot(trajectory(:,1), trajectory(:,2), '-', ...
+        'Color', colors(k,:), 'LineWidth', 3, ...
+        'DisplayName', labels{k});
+
+    % Initial Point
+    plot(x0(1), x0(2), 'o', 'MarkerSize', 8, 'MarkerFaceColor', colors(k,:), ...
+        'MarkerEdgeColor', 'k', 'DisplayName', ['x_0 -->', num2str(k)]);
+
+    % Final Point
+    plot(x_min(1), x_min(2), 'x', 'MarkerSize', 10, 'LineWidth', 2, ...
+        'Color', colors(k,:), 'DisplayName', ['minimum point ', num2str(k)]);
+end
+
+legend('Location', 'bestoutside');
+
+% ========================📌 Funzione Obiettivo ===========================
+function S = f1(x)
+    S = sum(100 * (x(1:end-1).^2 - x(2:end)).^2 + (x(1:end-1) - 1).^2);
+end

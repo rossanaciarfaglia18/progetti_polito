@@ -1,0 +1,157 @@
+% Chained Rosenbrok for dim = 10^3 %%
+% NEL MODIFIED NEWTON METHOD BISOGNA INSERIRE KMAX = 1400 E epsilon_m = 10^-16 (10^-10 viene meglio) tol = 
+% this is the main of Ex 2 -- Modified Newton Method
+clear all
+clc
+rng(min(343341, 345926));          % set the seed        % vector with all the value of n
+dim = 2;
+kmax = 142000;
+
+% ============================== 🌀Initialization ===============================
+% =============▶️ Rosenbrock function =============
+f1_rosenbrock = @(x) sum(100*(x(1:end-1).^2 - x(2:end)).^2 + (x(1:end-1) - 1).^2);
+
+% ========= ✅ GRADIENT =========
+grad_f1_rosenbrock = @(x,h) sparse([
+    2 * x(1) + 400 * x(1)^3 - 400 * x(1)*x(2) - 2;
+    -200 * x(1:end-2).^2 + 202 * x(2:end-1) + 400 * x(2:end-1).^3 - 400 * x(2:end-1).*x(3:end) - 2;
+    -200 * x(end - 1)^2 + 200 * x(end) 
+]);  
+
+% Hessian matrix of the function
+hess_f1_ros = @(x,h) spdiags([
+    sparse([-400*x(1:end-1); 0]), ...
+    sparse([1200 * x(1)^2 - 400 * x(2) + 2; ...
+            202 + 1200 * x(2:end - 1).^2 - 400 * x(3:end); ...
+            200]), ...
+    sparse([0; -400*x(1:end-1)])
+], [-1, 0, 1], length(x), length(x));
+
+% ========= ✅ FINITE DIFFERENCES =========
+grad_f1_ros_finite_diff = @(x,h) [ ...
+    400*x(1)^3 + 400*h(1)^2*x(1) - 400*x(1)*x(2) + 2*x(1) - 2; ...
+    -200*x(1:end-2).^2 + 202*x(2:end-1) + ...
+    400*x(2:end-1).^3 + 400*(h(2:end-1).^2).*x(2:end-1) - ...
+    400*x(2:end-1).*x(3:end) - 2; ...
+    -200*x(end-1)^2 + 200*x(end) ...
+];
+
+hess_f1_ros_finite_diff = @(x, h) spdiags([ 
+    [-400 * x(1:end-1) - 200 * h(1:end-1); 0], ...
+    [1200 * x(1)^2 + 200 * h(1)^2 - 400 * x(2) + 2; ...
+     1200 * x(2:end-1).^2 - 400 * x(3:end) + 200 * h(2:end-1).^2 + 202; ...
+     200], ...
+    [0; -400 * x(1:end-1) - 200 * h(1:end-1)]
+], [-1, 0, 1], length(x), length(x));
+
+hess_finite_diff_ros_h_var = @(x, h) spdiags([ 
+    [-400 * x(1:end-1) - 200 * h(1:end-1); 0], ...
+    [1200 * x(1)^2 + 200 * h(1)^2 - 400 * x(2) + 2; ...
+     1200 * x(2:end-1).^2 - 400 * x(3:end) + 200 * h(2:end-1).^2 + 202; ...
+     200], ...
+    [0; -400*x(1:end-1) - 200 * h(1:end-1)]
+], [-1, 0, 1 ], length(x),length(x));
+
+% ========= ✅ Initialization =========
+x0_rosenbrock = repmat([-1.2; 1.0], dim/2, 1); % because dim is even
+x1_opt_rosenbrock = ones(1,dim); % the final real value to evaluate the error related to the method adopted
+
+% for 2D method: 
+% % Parametri
+% h = 0.001;
+% flag_finite_diff = 0;
+% x_opt = ones(1,2);
+% x0_list = {[1.2; 1.2], [-1.2; 1]};
+% for idx = 1:length(x0_list)
+%     x0 = x0_list{idx};
+% 
+%     fprintf('==== Modified Newton Method - Starting point %d ====\n', idx);
+%     tic;
+%     [f_new, x_k, k, rate, trajectory, error, f_best] = ...
+%         Modified_Newton_Method(h, f1_rosenbrock, grad_f1_rosenbrock, hess_f1_ros, ...
+%                                grad_f1_ros_finite_diff, hess_f1_ros_finite_diff, hess_finite_diff_ros_h_var, ...
+%                                x0, flag_finite_diff, kmax);
+%     t_elapsed = toc;
+% 
+%     fprintf('Execution Time: %.4f s\n', t_elapsed);
+%     fprintf('‖x_k - x*‖ = %.2e\n', norm(x_k - x_opt));
+%     fprintf('Convergence rate: %.4f\n', rate);
+%     fprintf('Iterations: %d\n\n', k);
+% 
+%     % ====================== PLOT SOLO PER 2D ======================
+%     if dim == 2
+%         color = [0.2 0.2+0.3*idx 0.8-0.3*idx];
+%         % Trajectory
+%         figure(1); hold on; grid on;
+%         plot(trajectory(1,:), trajectory(2,:), '-', ...
+%             'Color', color, 'LineWidth', 3, 'DisplayName', ['Start ', num2str(idx)]);
+%         plot(x0(1), x0(2), 'o', 'MarkerSize', 10, 'MarkerFaceColor', color, 'LineWidth', 2);
+%         plot(x_k(1), x_k(2), 's', 'MarkerSize', 10, 'MarkerFaceColor', color, 'LineWidth', 2);
+%         title('📍 Trajectory of Modified Newton on Rosenbrock');
+%         xlabel('x_1'); ylabel('x_2'); legend;
+%         set(gca, 'FontSize', 12)
+% 
+%         % Error
+%         figure(2); hold on; grid on;
+%         plot(1:length(error), error, '-o', 'Color', color, 'LineWidth', 2);
+%         title('📉 Convergence Error'); xlabel('k'); ylabel('‖x_k - x*‖');
+%         set(gca, 'FontSize', 12)
+% 
+%         % Function value
+%         figure(3); hold on; grid on;
+%         plot(1:length(f_best), f_best, '--s', 'Color', color, 'LineWidth', 2);
+%         title('📈 Function Values'); xlabel('k'); ylabel('f(x_k)');
+%         set(gca, 'FontSize', 12)
+%     end
+% end
+
+
+
+
+% Parametri
+h = 1e-2;
+flag_finite_diff = 1;
+x_opt = ones(1,2);
+x0_list = {[1.2; 1.2], [-1.2; 1]};
+for idx = 1:length(x0_list)
+    x0 = x0_list{idx};
+
+    fprintf('==== Modified Newton Method - Starting point %d ====\n', idx);
+    tic;
+    [f_new, x_k, k, rate, trajectory, error, f_best] = ...
+        Modified_Newton_Method(h, f1_rosenbrock, grad_f1_rosenbrock, hess_f1_ros, ...
+                               grad_f1_ros_finite_diff, hess_f1_ros_finite_diff, hess_finite_diff_ros_h_var, ...
+                               x0, flag_finite_diff, kmax);
+    t_elapsed = toc;
+
+    fprintf('Execution Time: %.4f s\n', t_elapsed);
+    fprintf('‖x_k - x*‖ = %.2e\n', norm(x_k - x_opt));
+    fprintf('Convergence rate: %.4f\n', rate);
+    fprintf('Iterations: %d\n\n', k);
+
+    % ====================== PLOT SOLO PER 2D ======================
+    if dim == 2
+        color = [0.2 0.2+0.3*idx 0.8-0.3*idx];
+        % Trajectory
+        figure(1); hold on; grid on;
+        plot(trajectory(1,:), trajectory(2,:), '-', ...
+            'Color', color, 'LineWidth', 3, 'DisplayName', ['Start ', num2str(idx)]);
+        plot(x0(1), x0(2), 'o', 'MarkerSize', 10, 'MarkerFaceColor', color, 'LineWidth', 2);
+        plot(x_k(1), x_k(2), 's', 'MarkerSize', 10, 'MarkerFaceColor', color, 'LineWidth', 2);
+        title('📍 Trajectory of Modified Newton on Rosenbrock');
+        xlabel('x_1'); ylabel('x_2'); legend;
+        set(gca, 'FontSize', 12)
+
+        % Error
+        figure(2); hold on; grid on;
+        plot(1:length(error), error, '-o', 'Color', color, 'LineWidth', 2);
+        title('📉 Convergence Error'); xlabel('k'); ylabel('‖x_k - x*‖');
+        set(gca, 'FontSize', 12)
+
+        % Function value
+        figure(3); hold on; grid on;
+        plot(1:length(f_best), f_best, '--s', 'Color', color, 'LineWidth', 2);
+        title('📈 Function Values'); xlabel('k'); ylabel('f(x_k)');
+        set(gca, 'FontSize', 12)
+    end
+end
